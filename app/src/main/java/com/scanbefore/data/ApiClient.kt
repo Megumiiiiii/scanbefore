@@ -67,13 +67,22 @@ object ApiClient {
     }
 
     suspend fun isReachable(baseUrl: String): Boolean = withContext(Dispatchers.IO) {
-        val request = Request.Builder()
-            .url("${baseUrl.trimEnd('/')}/health")
-            .get()
-            .build()
+        val cleaned = baseUrl.trim().trimEnd('/')
+        // OkHttp's Request.Builder.url() throws IllegalArgumentException (not
+        // IOException) for a missing scheme or spaces. Validate first so a typo
+        // in the settings field can never crash the app.
+        if (!cleaned.startsWith("http://") && !cleaned.startsWith("https://")) return@withContext false
+        val request = try {
+            Request.Builder()
+                .url("$cleaned/health")
+                .get()
+                .build()
+        } catch (_: IllegalArgumentException) {
+            return@withContext false
+        }
         try {
             client.newCall(request).execute().use { it.isSuccessful }
-        } catch (e: IOException) {
+        } catch (_: Exception) {
             false
         }
     }

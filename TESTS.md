@@ -3,6 +3,10 @@
 Every block below is real output from this machine (Linux, no emulator, no physical device).
 Where something could not be tested, it says so instead of pretending.
 
+> **Note:** this transcript predates the adversarial-review fixes. The current build has 30 JVM
+> tests (the extra ones cover the MWA identity URI rule, the watchlist signing payload, and
+> `spl-token` parsing) and a new APK hash; see [`FIXES.md`](FIXES.md) for the current evidence.
+
 ```
 date -u      : Fri Dec 11 16:34:47 UTC 2026
 java         : openjdk 21.0.13.1 2026-11-17

@@ -28,5 +28,4 @@ npm-debug.log*
 # Local artefacts
 *.apk
 !app-release.apk
-!dist/*.apk
 tests-out/

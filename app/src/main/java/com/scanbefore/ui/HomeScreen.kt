@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -29,7 +28,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -47,7 +45,6 @@ import com.scanbefore.ui.theme.Mint
 import com.scanbefore.ui.theme.TextPrimary
 import com.scanbefore.ui.theme.TextSecondary
 import com.scanbefore.ui.theme.TextTertiary
-import kotlinx.coroutines.launch
 
 private val QUICK_TOKENS = listOf(
     Triple("BONK", "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263", "Bonk"),
@@ -65,11 +62,9 @@ fun HomeScreen(
     onScan: () -> Unit,
     onSubmit: (String) -> Unit,
     onInputChanged: () -> Unit,
-    onSaveProxyUrl: (String) -> Unit,
-    onTestProxy: suspend (String) -> Boolean,
+    onOpenSettings: () -> Unit,
 ) {
     var pasted by remember { mutableStateOf("") }
-    var showServerDialog by remember { mutableStateOf(false) }
 
     Column(
         modifier = Modifier
@@ -163,25 +158,13 @@ fun HomeScreen(
 
         Spacer(Modifier.weight(1f))
 
-        ServerRow(proxyUrl = proxyUrl, onClick = { showServerDialog = true })
+        ServerRow(proxyUrl = proxyUrl, onClick = onOpenSettings)
 
         Spacer(Modifier.height(12.dp))
 
-        AttributionFooter(attribution = "")
+        AttributionFooter()
 
         Spacer(Modifier.height(18.dp))
-    }
-
-    if (showServerDialog) {
-        ServerDialog(
-            currentUrl = proxyUrl,
-            onDismiss = { showServerDialog = false },
-            onSave = {
-                onSaveProxyUrl(it)
-                showServerDialog = false
-            },
-            onTest = onTestProxy,
-        )
     }
 }
 
@@ -219,7 +202,7 @@ private fun Wordmark() {
 private fun ServerRow(proxyUrl: String, onClick: () -> Unit) {
     val host = proxyUrl.removePrefix("https://").removePrefix("http://")
     Text(
-        text = "Server · $host",
+        text = "Server · $host · tap to change",
         style = MaterialTheme.typography.bodyMedium.copy(fontSize = 12.sp),
         color = TextTertiary,
         modifier = Modifier
@@ -227,76 +210,5 @@ private fun ServerRow(proxyUrl: String, onClick: () -> Unit) {
             .clickable { onClick() }
             .padding(vertical = 6.dp),
         textAlign = TextAlign.Start,
-    )
-}
-
-@Composable
-private fun ServerDialog(
-    currentUrl: String,
-    onDismiss: () -> Unit,
-    onSave: (String) -> Unit,
-    onTest: suspend (String) -> Boolean,
-) {
-    var value by remember { mutableStateOf(currentUrl) }
-    var status by remember { mutableStateOf<String?>(null) }
-    val scope = rememberCoroutineScope()
-
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        containerColor = InkCard,
-        title = { Text("Backend server", color = TextPrimary) },
-        text = {
-            Column {
-                Text(
-                    "The app reads Coingecko data through this server. The API key lives there, never in the app.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = TextSecondary,
-                )
-                Spacer(Modifier.height(12.dp))
-                OutlinedTextField(
-                    value = value,
-                    onValueChange = { value = it; status = null },
-                    singleLine = true,
-                    shape = RoundedCornerShape(12.dp),
-                    textStyle = MaterialTheme.typography.bodyMedium.copy(color = TextPrimary),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = Mint.copy(alpha = 0.65f),
-                        unfocusedBorderColor = Hairline,
-                        focusedContainerColor = ScreenBackground,
-                        unfocusedContainerColor = ScreenBackground,
-                        cursorColor = Mint,
-                        focusedTextColor = TextPrimary,
-                        unfocusedTextColor = TextPrimary,
-                    ),
-                )
-                Spacer(Modifier.height(10.dp))
-                TextButton(
-                    onClick = {
-                        status = "Checking…"
-                        scope.launch {
-                            status = if (onTest(value.trim())) "Reachable ✓" else "No answer from that URL"
-                        }
-                    },
-                    colors = ButtonDefaults.textButtonColors(contentColor = Mint),
-                ) {
-                    Text("Test connection")
-                }
-                status?.let {
-                    Text(it, style = MaterialTheme.typography.bodyMedium, color = TextSecondary)
-                }
-            }
-        },
-        confirmButton = {
-            TextButton(
-                onClick = { onSave(value.trim()) },
-                colors = ButtonDefaults.textButtonColors(contentColor = Mint),
-            ) { Text("Save") }
-        },
-        dismissButton = {
-            TextButton(
-                onClick = onDismiss,
-                colors = ButtonDefaults.textButtonColors(contentColor = TextSecondary),
-            ) { Text("Cancel") }
-        },
     )
 }

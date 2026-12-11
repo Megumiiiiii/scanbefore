@@ -12,6 +12,7 @@ import com.scanbefore.solana.SolanaAccount
 import com.scanbefore.solana.TokenAddressExtractor
 import com.scanbefore.wallet.WalletException
 import com.scanbefore.wallet.WalletRepository
+import com.scanbefore.wallet.WatchlistMessage
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -19,7 +20,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.Instant
 
-enum class Route { HOME, SCANNER, LOADING, RESULT, ERROR }
+enum class Route { HOME, SCANNER, LOADING, RESULT, ERROR, SETTINGS }
 
 data class AppState(
     val route: Route = Route.HOME,
@@ -72,6 +73,10 @@ class ScanViewModel(application: Application) : AndroidViewModel(application) {
     fun backFromResult() = _state.update { it.copy(route = Route.HOME, report = null, error = null) }
 
     fun clearInputError() = _state.update { it.copy(inputError = null) }
+
+    fun openSettings() = _state.update { it.copy(route = Route.SETTINGS, inputError = null) }
+
+    fun backFromSettings() = _state.update { it.copy(route = Route.HOME) }
 
     fun retry() {
         val query = _state.value.lastQuery ?: return
@@ -142,7 +147,7 @@ class ScanViewModel(application: Application) : AndroidViewModel(application) {
         val report = _state.value.report ?: return
         if (_wallet.value.busy) return
 
-        val message = buildWatchlistMessage(report)
+        val message = WatchlistMessage.build(report)
         _wallet.update { it.copy(busy = true, error = null) }
         viewModelScope.launch {
             try {
@@ -160,18 +165,15 @@ class ScanViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun disconnectWallet() {
+        val repo = wallet
         account = null
         _wallet.value = WalletState()
+        // Tell the wallet too, and drop the MWA auth token: otherwise the next
+        // connect() could silently reuse the old session.
+        viewModelScope.launch { repo?.disconnect() }
     }
 
     fun clearWalletError() = _wallet.update { it.copy(error = null) }
-
-    private fun buildWatchlistMessage(report: TokenReport): String =
-        "ScanBefore watchlist\n" +
-            "Token: ${report.symbol} (${report.address})\n" +
-            "Verdict at scan time: ${report.verdict.name.lowercase()} · score ${report.score}/100\n" +
-            "Issued: ${Instant.now()}\n" +
-            "Signing proves you control this wallet. No transaction, no fee."
 
     private suspend fun refreshBalance(report: TokenReport) {
         val address = _wallet.value.address ?: return

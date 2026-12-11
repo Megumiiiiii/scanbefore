@@ -34,9 +34,21 @@ Solana Mobile template, and every screen is native.
 | QR | CameraX 1.7 + ML Kit barcode scanning (on-device) |
 | Data | Coingecko On-chain API via our own Node proxy |
 
-**Prebuilt APK (debug):** [`dist/scanbefore-1.0-debug.apk`](dist/scanbefore-1.0-debug.apk) —
-33,938,403 bytes, sha256 `f7ab28b2b3f17eeb9ee4c9c50b8b3a56447235f83dbfcfd60bd752dee729746f`.
-For a GitHub submission, attach this file to a Release and link it here instead of committing it.
+**Prebuilt APK (debug):** `dist/scanbefore-1.0-debug.apk` — 33,850,813 bytes, sha256
+`9fc10128fe6f770309fd1099b47802ffcaa14a0a01b9948bf08bc5f9cfcb330b`.
+
+The APK is a local build artefact and is **gitignored** (a judge should not have to clone 32 MB of
+binary to read the source). For the submission, attach it to a GitHub Release and link the release
+asset here:
+
+```bash
+gh release create v1.0.0 dist/scanbefore-1.0-debug.apk \
+  --title "ScanBefore v1.0" \
+  --notes "Debug APK for the Seeker Mobile Apps track. sha256 9fc10128fe6f770309fd1099b47802ffcaa14a0a01b9948bf08bc5f9cfcb330b"
+```
+
+(or upload the file by hand under **Releases → Draft a new release → Attach binaries**). Then replace
+the path above with `https://github.com/<owner>/<repo>/releases/download/v1.0.0/scanbefore-1.0-debug.apk`.
 
 ---
 
@@ -69,16 +81,18 @@ echo "sdk.dir=$ANDROID_HOME" > local.properties
 ./gradlew verifyNoCoingeckoKey           # fails if any key material reached the APK
 ```
 
-The debug build points at `http://10.0.2.2:8787`, which is how an Android emulator reaches the host
-machine. For a physical phone on the same Wi-Fi, build with your machine's LAN address:
+The default debug build points at `http://10.0.2.2:8787`, which is how an Android emulator reaches the
+host machine. For a physical phone on the same Wi-Fi, build with your machine's LAN address:
 
 ```bash
 ./gradlew assembleDebug -Pscanbefore.proxyUrl=http://192.168.1.20:8787
 ```
 
 You can also change the server URL inside the app at any time: tap **Server · …** at the bottom of
-the home screen. (The current build needs plain HTTP for local development, so the manifest sets
-`usesCleartextTraffic="true"`; a production build should point at an HTTPS origin.)
+the home screen to open **Settings**, type the URL, **Test connection**, **Save**. The value is
+stored in `SharedPreferences` and survives restarts, so a judge can repoint a released APK without
+rebuilding it. (The current build needs plain HTTP for local development, so the manifest sets
+`usesCleartextTraffic="true"`; a production deployment should be an HTTPS origin.)
 
 For a physical phone without a LAN address to spare, a throwaway tunnel works:
 
@@ -147,9 +161,9 @@ plain English:
 | Holder concentration | top 10 ≤ 25% | 25 – 50% | > 50% |
 | 24h sell pressure | sells ≤ 50% of trades | 50 – 65% | > 65% |
 
-Scoring starts at 100 and subtracts each check's weight by severity (30/20/20/20/20 + 20 for
-liquidity). Any *high risk* check, or a score under 45, makes the verdict **danger**; any *caution*,
-or a score under 80, makes it **caution**; otherwise **safe**.
+Scoring starts at 100 and subtracts each check's weight by severity (30/20/30/20/20). Any *high risk*
+check, or a score under 45, makes the verdict **danger**; any *caution*, or a score under 80, makes
+it **caution**; otherwise **safe**.
 
 Two honesty rules are built in:
 
@@ -178,9 +192,15 @@ everything on top of it — scanner, proxy client, verdict UI, wallet flow, test
 - `ActivityResultSender` is registered in `MainActivity.onCreate`, before the activity reaches
   `STARTED`, which is what MWA requires.
 - `connect()` → `adapter.transact(sender) { auth -> ... }` returns the authorized account; we keep
-  the 32-byte public key and its base58 form.
-- `signWatchlistMessage()` → the same `transact` block, calling `signMessagesDetached(...)`; the
-  wallet shows the message and returns a 64-byte signature, which we display in base58.
+  the 32-byte public key and its base58 form. The authorization sheet's identity is built in
+  `wallet/MwaIdentity.kt`: `identityUri` is absolute (`https://scanbefore.app`) while `iconUri` is
+  **relative** (`icon.png`) because MWA 2.0 rejects a non-relative icon URI before opening the
+  wallet.
+- `signWatchlistMessage()` → the same `transact` block, calling `signMessagesDetached(...)` with the
+  UTF-8 bytes of `wallet/WatchlistMessage.kt`; the wallet shows the message and returns a 64-byte
+  signature, which we display in base58.
+- `disconnect()` calls `adapter.disconnect(sender)` and clears the MWA auth token, so the next
+  connect starts a fresh authorization.
 - `AndroidManifest.xml` declares `<queries>` for the `solana-wallet` scheme so Android 11+ can see
   the wallet app, plus `INTERNET` and `CAMERA` permissions.
 
@@ -231,13 +251,23 @@ unzip -p app/build/outputs/apk/debug/app-debug.apk classes*.dex | strings | grep
 
 ## Screenshots
 
-**TODO — not captured yet.** There is no emulator or physical Android device on the machine this
-project was built on, so the repository deliberately contains no runtime screenshots of the app.
-Everything in this README that is claimed as working is backed by build output, unit tests, or real
-API responses in [`TESTS.md`](TESTS.md).
+**No runtime screenshots are checked in.** This project was built on a headless Linux VPS with no
+Android emulator and no physical Android device, so nothing here is a capture from a running phone.
+What *is* verified is in [`TESTS.md`](TESTS.md) and [`FIXES.md`](FIXES.md): the APK builds, the unit
+tests pass, the proxy answers real Coingecko data, and the APK contains no key material.
 
-To fill this section: run the app on a device/emulator with the Fake Wallet, capture
-1) home, 2) camera, 3) verdict card, 4) connected + signed wallet, and drop them in `docs/`.
+A judge or maintainer with a device should capture these four shots, save them under `docs/`, and
+embed them here:
+
+| # | Screen | How to get it |
+|---|---|---|
+| 1 | Home | Launch the app on the default screen. |
+| 2 | Camera / scanner | Tap **Scan a QR code**, grant the camera permission, point at [`docs/qr-bonk.png`](docs/qr-bonk.png) on a second screen. |
+| 3 | Verdict card | Let the scan resolve to the result screen (BONK is a good demo token). |
+| 4 | Wallet connected + signed | **Connect wallet** with Phantom / Seeker Wallet / the [Fake Wallet](https://github.com/solana-mobile/mobile-wallet-adapter/releases), then **Sign to add to watchlist**. |
+
+The 3-minute demo video is likewise device work and is not included in the repo; the script is in
+[Demo script](#demo-script-3-minutes) above.
 
 A browser rendering of the same card (same colours, spacing and copy) is served by the proxy at
 <http://localhost:8787/> — useful for design review, but it is **not** the app.
@@ -272,7 +302,7 @@ tools/patch-mwa-aar.sh           # MWA namespace workaround (see above)
 ## Tests
 
 ```bash
-./gradlew testDebugUnitTest      # 25 JVM tests, no device needed
+./gradlew testDebugUnitTest      # 30 JVM tests, no device needed
 ```
 
 Covers base58 round-trips against a real mint, QR/URL/Solana-Pay extraction (including rejects for
@@ -285,7 +315,13 @@ display formatters.
   installs and runs, but it is not a Play/dApp Store artefact. A release build needs your own
   keystore (`./gradlew assembleRelease` + signing config).
 - **The backend must be reachable.** The app is a client; the Coingecko key stays on the server by
-  design. Point the app at a running proxy (emulator: `10.0.2.2`, phone: LAN IP or HTTPS host).
+  design. The APK ships with the build-time default (`http://10.0.2.2:8787`, emulator-only) and an
+  in-app **Settings** screen to change it without rebuilding. A judge on a physical phone needs a
+  publicly reachable HTTPS proxy: until one is hosted for the judging window, this is the main
+  unproven submission requirement.
+- **targetSdk 37.** The project compiles against Android 17 (preview). It installs and runs on
+  minSdk 26+, but a release submission should be re-tested on a production Android version and
+  probably pinned to a stable targetSdk.
 - **Public RPC for balances.** The balance read uses `api.mainnet-beta.solana.com` (falling back to
   `solana-rpc.publicnode.com`). Under heavy load it can rate-limit; the card then says the balance is
   not readable instead of guessing.

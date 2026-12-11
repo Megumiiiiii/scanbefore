@@ -16,11 +16,14 @@ import com.scanbefore.ui.HomeScreen
 import com.scanbefore.ui.LoadingScreen
 import com.scanbefore.ui.ResultScreen
 import com.scanbefore.ui.ScannerScreen
+import com.scanbefore.ui.SettingsScreen
 import com.scanbefore.ui.theme.ScanbeforeTheme
 import com.scanbefore.wallet.WalletRepository
 import com.solana.mobilewalletadapter.clientlib.ActivityResultSender
 
 class MainActivity : ComponentActivity() {
+
+    private lateinit var viewModel: ScanViewModel
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -29,7 +32,7 @@ class MainActivity : ComponentActivity() {
             navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
         )
 
-        val viewModel = ViewModelProvider(this)[ScanViewModel::class.java]
+        viewModel = ViewModelProvider(this)[ScanViewModel::class.java]
         // Registered here, while the activity is CREATED: the MWA client needs
         // its result launcher registered before the activity reaches STARTED.
         viewModel.wallet = WalletRepository(ActivityResultSender(this))
@@ -39,6 +42,15 @@ class MainActivity : ComponentActivity() {
                 ScanBeforeApp(viewModel)
             }
         }
+    }
+
+    override fun onDestroy() {
+        // WalletRepository holds an ActivityResultSender -> this Activity. The
+        // ViewModel outlives configuration changes, so only drop the reference
+        // when the Activity is really going away (a config change installs a
+        // fresh repository in onCreate anyway).
+        if (isFinishing) viewModel.wallet = null
+        super.onDestroy()
     }
 }
 
@@ -51,6 +63,7 @@ private fun ScanBeforeApp(viewModel: ScanViewModel) {
     BackHandler(enabled = state.route != Route.HOME) {
         when (state.route) {
             Route.SCANNER -> viewModel.closeScanner()
+            Route.SETTINGS -> viewModel.backFromSettings()
             else -> viewModel.goHome()
         }
     }
@@ -62,8 +75,18 @@ private fun ScanBeforeApp(viewModel: ScanViewModel) {
             onScan = viewModel::openScanner,
             onSubmit = viewModel::submit,
             onInputChanged = viewModel::clearInputError,
-            onSaveProxyUrl = viewModel::setProxyUrl,
-            onTestProxy = { url -> viewModel.testProxy(url) },
+            onOpenSettings = viewModel::openSettings,
+        )
+
+        Route.SETTINGS -> SettingsScreen(
+            proxyUrl = proxyUrl,
+            defaultUrl = BuildConfig.PROXY_BASE_URL,
+            onBack = viewModel::backFromSettings,
+            onSave = {
+                viewModel.setProxyUrl(it)
+                viewModel.backFromSettings()
+            },
+            onTest = { url -> viewModel.testProxy(url) },
         )
 
         Route.SCANNER -> ScannerScreen(

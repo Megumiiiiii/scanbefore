@@ -75,9 +75,12 @@ object ChainClient {
             put("method", "getBalance")
             put("params", JSONArray().put(owner))
         }.toString()
-        val answer = post(endpoints.first(), body) ?: return null
-        val lamports = answer.optJSONObject("result")?.optDouble("value", -1.0) ?: -1.0
-        return if (lamports < 0) null else lamports / 1_000_000_000.0
+        for (endpoint in endpoints) {
+            val answer = post(endpoint, body) ?: continue
+            val lamports = answer.optJSONObject("result")?.optDouble("value", -1.0) ?: -1.0
+            if (lamports >= 0) return lamports / 1_000_000_000.0
+        }
+        return null
     }
 
     private fun post(endpoint: String, body: String): JSONObject? {

@@ -56,4 +56,4 @@ PY
 cp "$WORK/out.aar" "$OUT_DIR/${ARTIFACT}-${VERSION}-namespaced.aar"
 
 echo "✓ wrote app/libs/${ARTIFACT}-${VERSION}-namespaced.aar"
-echo "  namespace is now com.solanamobile.mobilewalletadapter.clientlib.core"
+echo "  namespace is now com.solana.mobilewalletadapter.clientlib.core"

@@ -290,17 +290,20 @@ fun LabelValueRow(label: String, value: String, modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun AttributionFooter(attribution: String, modifier: Modifier = Modifier) {
+fun AttributionFooter(modifier: Modifier = Modifier) {
+    val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
     androidx.compose.foundation.layout.Column(modifier.fillMaxWidth()) {
         Text(
             "Data provided by Coingecko",
             style = MaterialTheme.typography.bodyMedium.copy(fontSize = 11.5.sp),
             color = TextTertiary,
+            modifier = Modifier.clickable { uriHandler.openUri("https://www.coingecko.com") },
         )
         Text(
             "On-chain data provided by GeckoTerminal",
             style = MaterialTheme.typography.bodyMedium.copy(fontSize = 11.5.sp),
             color = TextTertiary,
+            modifier = Modifier.clickable { uriHandler.openUri("https://www.geckoterminal.com") },
         )
     }
 }

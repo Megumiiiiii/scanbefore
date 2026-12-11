@@ -31,6 +31,12 @@ object TokenAddressExtractor {
         val lower = text.lowercase()
         if (lower.startsWith("solana:")) {
             val rest = text.substringAfter(':')
+            // Standard SPL transfer: solana:<recipient>?amount=1&spl-token=<mint>.
+            // The recipient is a wallet, not a token; the mint is the thing to look up.
+            val query = rest.substringAfter('?', "")
+            queryParams("?$query").forEach { (key, value) ->
+                if (key.equals("spl-token", ignoreCase = true) && Base58.isValidPublicKey(value)) return value
+            }
             val recipient = rest.substringBefore('?').substringBefore('/')
             if (Base58.isValidPublicKey(recipient)) return recipient
         }

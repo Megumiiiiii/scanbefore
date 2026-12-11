@@ -22,9 +22,11 @@ class WalletRepository(private val sender: ActivityResultSender) {
 
     private val adapter = MobileWalletAdapter(
         connectionIdentity = ConnectionIdentity(
-            identityUri = Uri.parse("https://scanbefore.app"),
-            iconUri = Uri.parse("https://scanbefore.app/icon.png"),
-            identityName = "ScanBefore",
+            // MWA 2.0 requires identityUri absolute and iconUri RELATIVE, or
+            // authorize() throws before the wallet is ever opened. See MwaIdentity.
+            identityUri = Uri.parse(MwaIdentity.IDENTITY_URI),
+            iconUri = Uri.parse(MwaIdentity.ICON_URI),
+            identityName = MwaIdentity.NAME,
         ),
     ).apply {
         blockchain = Solana.Mainnet
@@ -69,6 +71,21 @@ class WalletRepository(private val sender: ActivityResultSender) {
                 noWalletInstalled = true,
             )
             is TransactionResult.Failure -> throw WalletException(result.message)
+        }
+    }
+
+    /**
+     * Ends the MWA session and drops the auth token, so a later connect()
+     * starts a fresh authorization instead of silently reusing the old one.
+     * A wallet that is already gone is not an error worth showing the user.
+     */
+    suspend fun disconnect() {
+        try {
+            adapter.disconnect(sender)
+        } catch (_: Exception) {
+            // Nothing to clean up on the wallet side; local state is cleared below.
+        } finally {
+            adapter.authToken = null
         }
     }
 }

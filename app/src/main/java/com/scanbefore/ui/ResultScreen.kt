@@ -110,7 +110,7 @@ fun ResultScreen(
         item { Spacer(Modifier.height(18.dp)) }
         item { EvidenceCard(report) }
         item { Spacer(Modifier.height(18.dp)) }
-        item { AttributionFooter(report.attribution) }
+        item { AttributionFooter() }
     }
 }
 

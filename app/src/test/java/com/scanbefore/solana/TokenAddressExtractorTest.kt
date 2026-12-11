@@ -19,6 +19,21 @@ class TokenAddressExtractorTest {
     }
 
     @Test
+    fun `prefers spl-token mint over the recipient wallet`() {
+        val recipient = "So11111111111111111111111111111111111111112"
+        assertEquals(
+            mint,
+            TokenAddressExtractor.extract("solana:$recipient?amount=1&spl-token=$mint"),
+        )
+    }
+
+    @Test
+    fun `falls back to the recipient when spl-token is absent`() {
+        val recipient = "So11111111111111111111111111111111111111112"
+        assertEquals(recipient, TokenAddressExtractor.extract("solana:$recipient?amount=1"))
+    }
+
+    @Test
     fun `accepts a swap deep link`() {
         assertEquals(mint, TokenAddressExtractor.extract("https://jup.ag/swap/SOL-$mint"))
     }
