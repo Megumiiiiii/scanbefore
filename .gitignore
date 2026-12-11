@@ -1,0 +1,32 @@
+# Android / Gradle
+*.iml
+*.jks
+*.keystore
+.gradle/
+/build
+/app/build
+/captures
+local.properties
+.externalNativeBuild
+.cxx
+.idea/
+.DS_Store
+
+# Secrets — the Coingecko key lives only in the server environment
+.env
+.env.*
+!.env.example
+
+# Kotlin build scratch
+.kotlin/
+
+# Node
+node_modules/
+package-lock.json
+npm-debug.log*
+
+# Local artefacts
+*.apk
+!app-release.apk
+!dist/*.apk
+tests-out/

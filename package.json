@@ -1,0 +1,26 @@
+{
+  "name": "scanbefore",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "ScanBefore — scan a Solana token QR and get a plain-English safety read before you buy. Native Android (Kotlin + Compose) built from the official Solana Mobile template, with a small Coingecko proxy.",
+  "displayName": "ScanBefore",
+  "usecase": "Mobile",
+  "keywords": [
+    "android",
+    "jetpack-compose",
+    "kotlin",
+    "mobile-wallet-adapter",
+    "solana",
+    "coingecko"
+  ],
+  "scripts": {
+    "proxy": "node server/proxy.mjs",
+    "build": "./gradlew assembleDebug",
+    "test": "./gradlew test",
+    "ci": "./gradlew build"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

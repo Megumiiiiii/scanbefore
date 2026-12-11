@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ScanBefore — card preview</title>
+<style>
+  :root {
+    --ink: #080b0b;
+    --card: #141b1b;
+    --hairline: #243030;
+    --text: #f2f7f6;
+    --muted: #93a3a1;
+    --faint: #6a7a78;
+    --mint: #7bf1c3;
+    --good: #5be49b;
+    --warn: #f5c15a;
+    --bad: #ff7a6e;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: radial-gradient(120% 80% at 50% 0%, #0d1414 0%, #050808 60%);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 28px 16px 48px;
+  }
+  .banner {
+    max-width: 420px;
+    text-align: center;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--faint);
+    margin-bottom: 18px;
+  }
+  .banner strong { color: var(--muted); font-weight: 600; }
+  .phone {
+    width: 390px;
+    max-width: 100%;
+    background: var(--ink);
+    border: 1px solid var(--hairline);
+    border-radius: 34px;
+    padding: 22px 20px 26px;
+    box-shadow: 0 30px 80px rgba(0,0,0,.55);
+  }
+  .wordmark { display: flex; align-items: center; gap: 9px; font-weight: 600; font-size: 14px; letter-spacing: .3px; }
+  .mark { width: 18px; height: 18px; position: relative; }
+  .mark i { position: absolute; width: 7px; height: 7px; border: 2px solid var(--mint); }
+  .mark i:nth-child(1) { top: 0; left: 0; border-right: none; border-bottom: none; }
+  .mark i:nth-child(2) { top: 0; right: 0; border-left: none; border-bottom: none; }
+  .mark i:nth-child(3) { bottom: 0; left: 0; border-right: none; border-top: none; }
+  .mark i:nth-child(4) { bottom: 0; right: 0; border-left: none; border-top: none; }
+
+  .token { display: flex; align-items: center; gap: 12px; margin-top: 22px; }
+  .logo {
+    width: 46px; height: 46px; border-radius: 50%; background: var(--card);
+    display: flex; align-items: center; justify-content: center; overflow: hidden;
+    font-weight: 600; color: var(--mint); font-size: 18px;
+  }
+  .logo img { width: 100%; height: 100%; object-fit: cover; }
+  .token h1 { font-size: 18px; margin: 0; font-weight: 600; letter-spacing: -.2px; }
+  .token p { margin: 3px 0 0; font-size: 12.5px; color: var(--faint); font-family: ui-monospace, monospace; }
+  .price { margin-left: auto; text-align: right; }
+  .price b { font-size: 15px; font-weight: 600; display: block; }
+  .price span { font-size: 12.5px; color: var(--good); }
+
+  .verdict {
+    margin-top: 20px; border-radius: 22px; padding: 18px;
+    border: 1px solid; background: rgba(255,255,255,.03);
+  }
+  .verdict.safe { border-color: rgba(91,228,155,.32); background: rgba(91,228,155,.09); }
+  .verdict.caution { border-color: rgba(245,193,90,.32); background: rgba(245,193,90,.09); }
+  .verdict.danger { border-color: rgba(255,122,110,.32); background: rgba(255,122,110,.09); }
+  .verdict-top { display: flex; align-items: center; }
+  .eyebrow { font-size: 10px; letter-spacing: 1.5px; font-weight: 600; }
+  .ring { margin-left: auto; position: relative; width: 54px; height: 54px; }
+  .ring svg { transform: rotate(-90deg); }
+  .ring b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; }
+  .verdict h2 { font-size: 22px; margin: 6px 0 8px; letter-spacing: -.4px; }
+  .verdict p { margin: 0; font-size: 13.5px; line-height: 1.55; color: var(--muted); }
+  .action { margin-top: 14px; display: flex; gap: 10px; font-size: 12.5px; line-height: 1.5; }
+  .action i { width: 3px; border-radius: 2px; background: currentColor; }
+
+  .label { font-size: 9.5px; letter-spacing: 1.4px; color: var(--faint); font-weight: 600; margin: 24px 0 4px; }
+  .check { padding: 12px 0; border-bottom: 1px solid rgba(36,48,48,.8); display: flex; gap: 11px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 6px; flex: none; }
+  .check h3 { margin: 0; font-size: 13.5px; font-weight: 500; }
+  .check small { display: block; font-size: 9.5px; letter-spacing: 1.2px; color: var(--faint); margin-bottom: 3px; }
+  .check p { margin: 3px 0 0; font-size: 12px; line-height: 1.5; color: var(--muted); }
+
+  .wallet { margin-top: 22px; background: var(--card); border: 1px solid var(--hairline); border-radius: 18px; padding: 16px; }
+  .wallet h3 { margin: 0 0 6px; font-size: 14px; font-weight: 500; }
+  .wallet p { margin: 0; font-size: 12px; line-height: 1.5; color: var(--muted); }
+  .cta { margin-top: 14px; background: var(--mint); color: #04140e; border-radius: 14px; text-align: center; padding: 14px; font-weight: 600; font-size: 13.5px; }
+
+  .attr { margin-top: 20px; font-size: 10.5px; color: var(--faint); line-height: 1.6; }
+  .toggle { margin-top: 16px; display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; cursor: pointer; }
+  .toggle span { color: var(--mint); }
+  .raw { display: none; margin-top: 12px; font-family: ui-monospace, monospace; font-size: 10.5px; color: var(--muted); line-height: 1.7; word-break: break-all; }
+  .raw.open { display: block; }
+  .raw b { display: block; color: var(--faint); font-family: inherit; font-size: 9px; letter-spacing: 1px; margin-top: 8px; }
+  .loading, .error { padding: 60px 0; text-align: center; color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+  <div class="banner">
+    <strong>Design preview of the in-app card.</strong><br />
+    The submission itself is a native Android app (Kotlin + Compose, built from the official
+    Solana Mobile template). This page renders the same verdict card in a browser so the layout
+    can be reviewed without a device.
+  </div>
+
+  <div class="phone">
+    <div class="wordmark"><span class="mark"><i></i><i></i><i></i><i></i></span> ScanBefore</div>
+    <div id="root"><div class="loading">Reading the chain…</div></div>
+  </div>
+
+<script>
+  const params = new URLSearchParams(location.search);
+  const address = params.get("address") || "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263";
+  const root = document.getElementById("root");
+
+  const color = { good: "#5be49b", warn: "#f5c15a", bad: "#ff7a6e", unknown: "#8a9a98" };
+  const verdictClass = { safe: "safe", caution: "caution", danger: "danger" };
+
+  const usd = (v) => {
+    if (v == null) return "—";
+    if (v >= 1e9) return "$" + (v / 1e9).toFixed(2) + "B";
+    if (v >= 1e6) return "$" + (v / 1e6).toFixed(2) + "M";
+    if (v >= 1e3) return "$" + (v / 1e3).toFixed(1) + "K";
+    if (v >= 1) return "$" + v.toFixed(0);
+    return v > 0 ? "<$1" : "$0";
+  };
+  const price = (v) => {
+    if (v == null) return "—";
+    if (v >= 1000) return "$" + v.toLocaleString("en-US", { maximumFractionDigits: 0 });
+    if (v >= 0.01) return "$" + v.toFixed(4);
+    const digits = Math.min(12, Math.max(4, Math.floor(-Math.log10(v)) + 5));
+    return "$" + v.toFixed(digits);
+  };
+  const pct = (v) => (v == null ? "—" : (v > 0 ? "+" : "") + v.toFixed(2) + "%");
+  const short = (a) => (a && a.length > 12 ? a.slice(0, 4) + "…" + a.slice(-4) : a || "");
+
+  fetch("/api/token/" + address)
+    .then((r) => r.json().then((body) => ({ ok: r.ok, body })))
+    .then(({ ok, body }) => {
+      if (!ok) throw new Error(body.message || "Could not read this token.");
+      render(body);
+    })
+    .catch((e) => {
+      root.innerHTML = '<div class="error">' + e.message + "</div>";
+    });
+
+  function render(d) {
+    const t = d.token;
+    const s = d.security;
+    const accent = color[{ safe: "good", caution: "warn", danger: "bad" }[s.verdict]] || color.unknown;
+    const circumference = 2 * Math.PI * 23;
+    const dash = (s.score / 100) * circumference;
+
+    root.innerHTML = `
+      <div class="token">
+        <div class="logo">${t.imageUrl ? `<img src="${t.imageUrl}" alt="" />` : t.symbol.slice(0, 1)}</div>
+        <div>
+          <h1>${t.name}</h1>
+          <p>${t.symbol} · ${short(d.address)}</p>
+        </div>
+        <div class="price">
+          <b>${price(t.priceUsd)}</b>
+          <span style="color:${(t.change24h ?? 0) >= 0 ? color.good : color.bad}">${pct(t.change24h)}</span>
+        </div>
+      </div>
+
+      <div class="verdict ${verdictClass[s.verdict] || ""}">
+        <div class="verdict-top">
+          <span class="eyebrow" style="color:${accent}">${s.verdict.toUpperCase()}</span>
+          <div class="ring">
+            <svg width="54" height="54">
+              <circle cx="27" cy="27" r="23" fill="none" stroke="${accent}33" stroke-width="4" />
+              <circle cx="27" cy="27" r="23" fill="none" stroke="${accent}" stroke-width="4"
+                stroke-linecap="round" stroke-dasharray="${dash} ${circumference}" />
+            </svg>
+            <b>${s.score}</b>
+          </div>
+        </div>
+        <h2>${s.headline}</h2>
+        <p>${s.summary}</p>
+        <div class="action" style="color:${accent}"><i></i><span style="color:var(--text)">${s.action}</span></div>
+      </div>
+
+      <div class="label">THE FIVE CHECKS</div>
+      ${s.checks.map((c) => `
+        <div class="check">
+          <span class="dot" style="background:${color[c.status] || color.unknown}"></span>
+          <div>
+            <small>${c.label.toUpperCase()}</small>
+            <h3>${c.headline}</h3>
+            <p>${c.detail}</p>
+          </div>
+        </div>`).join("")}
+
+      <div class="wallet">
+        <h3>How much do you hold?</h3>
+        <p>Connect a Solana wallet to see your ${t.symbol} balance, and sign this token onto your watchlist.</p>
+        <div class="cta">Connect wallet</div>
+        <p style="margin-top:9px;font-size:10.5px;color:var(--faint)">Mobile Wallet Adapter · your keys never leave your wallet</p>
+      </div>
+
+      <div class="toggle" onclick="document.getElementById('raw').classList.toggle('open')">
+        Raw data &amp; sources <span>Show</span>
+      </div>
+      <div class="raw" id="raw">
+        <b>POOLS</b>${(d.raw.topPools || []).map((p) => `${p.name} · ${usd(p.reserveUsd)} · since ${(p.createdAt || "").slice(0, 10)}`).join("<br>")}
+        <b>TOP HOLDERS</b>${(d.raw.topHolders || []).map((h) => `#${h.rank} ${short(h.address)} · ${h.percentage.toFixed(2)}%`).join("<br>")}
+        <b>GT SCORE</b>${t.gtScore}
+        <b>FETCHED</b>${d.raw.timestamp}
+      </div>
+
+      <div class="attr">
+        Data provided by Coingecko<br />
+        On-chain data provided by GeckoTerminal
+      </div>
+    `;
+  }
+</script>
+</body>
+</html>
