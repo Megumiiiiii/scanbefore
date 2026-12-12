@@ -432,11 +432,33 @@ key bytes found in: NONE      # literal COINGECKO_API_KEY value from the environ
 
 ---
 
-## 6. Not tested here (honest gaps)
+## 6. Not tested on this machine (honest gaps)
 
 | Gap | Why | What is verified instead |
 |---|---|---|
-| No runtime screenshots | No emulator or Android device on this machine (no AVD, no KVM, `adb devices` empty) | APK builds, manifest/badging is valid, all logic covered by unit tests |
-| Camera scan not exercised on hardware | Same | CameraX + ML Kit compiles into the APK; QR parsing is unit tested against 10 inputs |
-| Wallet connect/sign not executed | Needs a wallet app on an Android device (Fake Wallet) | MWA client compiles, its classes are in the APK, flow documented step by step in the README |
-| Balance RPC not executed | Needs a connected wallet | Standard `getTokenAccountsByOwner` call; failures render as "balance not readable" instead of crashing |
+| No runtime screenshots taken here | No emulator or Android device on this machine (no AVD, no KVM, `adb devices` empty) | APK builds, manifest/badging is valid, all logic covered by unit tests; a real device run was done separately — see §7 |
+| Camera scan not exercised on this machine | Same | CameraX + ML Kit compiles into the APK; QR parsing is unit tested; real QR scans on a Seeker are recorded in §7 |
+| Wallet connect/sign not executed here | Needs a wallet app on an Android device | MWA client compiles, its classes are in the APK; real connect + sign on a Seeker are recorded in §7 |
+| Balance RPC not executed here | Needs a connected wallet | Standard `getTokenAccountsByOwner` call; failures render as "balance not readable" instead of crashing |
+
+---
+
+## 7. Device run on a real Seeker (12 Dec 2026)
+
+Debug APK built against the hosted proxy `https://seeker.trademeg.xyz` (not the emulator default),
+installed on a physical Solana Seeker. Screenshot: `docs/device-seeker-result.png`.
+
+| Check | Result | Observed on the device |
+|---|---|---|
+| Wallet connect via MWA | **PASS** | Wallet panel shows `CONNECTED`, address `Ew4z...8RG7`, with a `Disconnect` action |
+| Message sign (`signMessagesDetached`) | **PASS** | `Signed ✓ 3VQSjLzA...MAh6hHNq` plus the app's copy: "The signature proves you own this wallet — no transaction, no fee." |
+| Token data through the proxy | **PASS** | BONK: liquidity $1,297,028, pool age 225 days, mint + freeze authority revoked, top-10 wallets 40% (amber), 24h sell pressure 57% across 9,803 trades (amber) |
+| Attribution on screen | **PASS** | Footer renders "Data provided by Coingecko" and "On-chain data provided by GeckoTerminal" |
+| Camera QR — raw mint | **PASS** | Opened BONK |
+| Camera QR — `solana:` URI with `spl-token=` | **PASS** | Opened BONK |
+| Camera QR — URL with `?mint=` | **PASS** | Opened BONK |
+| Camera QR — non-token content | **PASS** | Rejected with "That is not a Solana token..."; no verdict was produced |
+
+Still unproven after this run: the in-app Settings screen repointing the proxy URL at runtime,
+Disconnect → reconnect, `assembleRelease` with R8 shrinking, and behaviour with a wallet app other
+than the one used here.

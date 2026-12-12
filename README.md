@@ -34,8 +34,9 @@ Solana Mobile template, and every screen is native.
 | QR | CameraX 1.7 + ML Kit barcode scanning (on-device) |
 | Data | Coingecko On-chain API via our own Node proxy |
 
-**Prebuilt APK (debug):** `dist/scanbefore-1.0-debug.apk` — 33,850,813 bytes, sha256
-`9fc10128fe6f770309fd1099b47802ffcaa14a0a01b9948bf08bc5f9cfcb330b`.
+**Prebuilt APK (debug):** `dist/scanbefore-1.0-debug.apk` — 33,850,817 bytes, sha256
+`87dab4b58166683578d093130f023498b34b02f71f54bca23f62e5a4abaa683a`, built with
+`-Pscanbefore.proxyUrl=https://seeker.trademeg.xyz` so it works on a physical phone out of the box.
 
 The APK is a local build artefact and is **gitignored** (a judge should not have to clone 32 MB of
 binary to read the source). For the submission, attach it to a GitHub Release and link the release
@@ -44,7 +45,7 @@ asset here:
 ```bash
 gh release create v1.0.0 dist/scanbefore-1.0-debug.apk \
   --title "ScanBefore v1.0" \
-  --notes "Debug APK for the Seeker Mobile Apps track. sha256 9fc10128fe6f770309fd1099b47802ffcaa14a0a01b9948bf08bc5f9cfcb330b"
+  --notes "Debug APK for the Seeker Mobile Apps track. sha256 87dab4b58166683578d093130f023498b34b02f71f54bca23f62e5a4abaa683a"
 ```
 
 (or upload the file by hand under **Releases → Draft a new release → Attach binaries**). Then replace
@@ -251,12 +252,17 @@ unzip -p app/build/outputs/apk/debug/app-debug.apk classes*.dex | strings | grep
 
 ## Screenshots
 
-**No runtime screenshots are checked in.** This project was built on a headless Linux VPS with no
-Android emulator and no physical Android device, so nothing here is a capture from a running phone.
-What *is* verified is in [`TESTS.md`](TESTS.md) and [`FIXES.md`](FIXES.md): the APK builds, the unit
+The first real device capture is checked in: `docs/device-seeker-result.png` — a physical Solana
+Seeker running the debug APK, wallet `CONNECTED`, message `Signed ✓`, and the BONK verdict on screen
+with both attribution lines. Details in [`TESTS.md`](TESTS.md) §7.
+
+![ScanBefore on a Solana Seeker: BONK verdict with a connected, signed wallet](docs/device-seeker-result.png)
+
+This project was built on a headless Linux VPS, so everything else below is still device work. What
+*is* verified here is in [`TESTS.md`](TESTS.md) and [`FIXES.md`](FIXES.md): the APK builds, the unit
 tests pass, the proxy answers real Coingecko data, and the APK contains no key material.
 
-A judge or maintainer with a device should capture these four shots, save them under `docs/`, and
+A judge or maintainer with a device should capture the remaining shots, save them under `docs/`, and
 embed them here:
 
 | # | Screen | How to get it |
