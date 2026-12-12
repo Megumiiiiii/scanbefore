@@ -17,10 +17,10 @@ Submission for **Long Tail — Seeker Mobile Apps (Coingecko API × Superteam / 
 
 [![ScanBefore demo poster: a token verdict on a Seeker](docs/demo-poster.jpg)](docs/demo.mp4)
 
-▶ **[Watch the 62-second demo](docs/demo.mp4)** — filmed on a physical Solana Seeker: scan a QR,
-read the five checks, connect the wallet, sign, and land on the watchlist. Music-free on purpose; the
-wallet prompts are the real ones.
-Mirror: [Google Drive](https://drive.google.com/open?id=1VOp8HOaV_HZpc9UD67ciBG2e-2jZTclX)
+▶ **[Watch the 62-second demo](https://megumiiiiii.github.io/scanbefore/)** — filmed on a physical
+Solana Seeker: scan a QR, read the five checks, connect the wallet, sign, and land on the watchlist.
+Music-free on purpose; the wallet prompts are the real ones.
+[Direct video file](docs/demo.mp4) · [Google Drive mirror](https://drive.google.com/open?id=1VOp8HOaV_HZpc9UD67ciBG2e-2jZTclX)
 
 Installable build: **[Releases → v1.0.0](https://github.com/Megumiiiiii/scanbefore/releases/tag/v1.0.0)**
 (`scanbefore-1.0-debug.apk`, debug-signed).
