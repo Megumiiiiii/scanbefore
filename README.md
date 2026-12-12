@@ -13,6 +13,18 @@ Submission for **Long Tail — Seeker Mobile Apps (Coingecko API × Superteam / 
 
 ---
 
+## Demo
+
+[![ScanBefore demo poster: a token verdict on a Seeker](docs/demo-poster.jpg)](docs/demo.mp4)
+
+▶ **[Watch the 62-second demo](docs/demo.mp4)** — filmed on a physical Solana Seeker: scan a QR,
+read the five checks, connect the wallet, sign, and land on the watchlist. Music-free on purpose; the
+wallet prompts are the real ones.
+Mirror: [Google Drive](https://drive.google.com/open?id=1VOp8HOaV_HZpc9UD67ciBG2e-2jZTclX)
+
+Installable build: **[Releases → v1.0.0](https://github.com/Megumiiiiii/scanbefore/releases/tag/v1.0.0)**
+(`scanbefore-1.0-debug.apk`, debug-signed).
+
 ## Why this is a phone app, not a website
 
 - **The camera is the product.** The whole flow starts by scanning a QR in the real world — a
@@ -38,6 +50,8 @@ Solana Mobile template, and every screen is native.
 `d5b0d8b0a07592c2cc70b56702820af207add29befa4fc3984f8cf2bb395967a`, built with
 `-Pscanbefore.proxyUrl=https://seeker.trademeg.xyz` so it works on a physical phone out of the box.
 The launcher icon comes from `branding/` (scan brackets around a shield, adaptive icon + monochrome).
+Grab it from the [v1.0.0 release](https://github.com/Megumiiiiii/scanbefore/releases/tag/v1.0.0) if you
+just want to install it.
 
 The APK is a local build artefact and is **gitignored** (a judge should not have to clone 32 MB of
 binary to read the source). For the submission, attach it to a GitHub Release and link the release
