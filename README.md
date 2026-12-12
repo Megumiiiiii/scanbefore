@@ -34,9 +34,10 @@ Solana Mobile template, and every screen is native.
 | QR | CameraX 1.7 + ML Kit barcode scanning (on-device) |
 | Data | Coingecko On-chain API via our own Node proxy |
 
-**Prebuilt APK (debug):** `dist/scanbefore-1.0-debug.apk` — 33,850,817 bytes, sha256
-`87dab4b58166683578d093130f023498b34b02f71f54bca23f62e5a4abaa683a`, built with
+**Prebuilt APK (debug):** `dist/scanbefore-1.0-debug.apk` — 34,673,636 bytes, sha256
+`d5b0d8b0a07592c2cc70b56702820af207add29befa4fc3984f8cf2bb395967a`, built with
 `-Pscanbefore.proxyUrl=https://seeker.trademeg.xyz` so it works on a physical phone out of the box.
+The launcher icon comes from `branding/` (scan brackets around a shield, adaptive icon + monochrome).
 
 The APK is a local build artefact and is **gitignored** (a judge should not have to clone 32 MB of
 binary to read the source). For the submission, attach it to a GitHub Release and link the release
@@ -45,7 +46,7 @@ asset here:
 ```bash
 gh release create v1.0.0 dist/scanbefore-1.0-debug.apk \
   --title "ScanBefore v1.0" \
-  --notes "Debug APK for the Seeker Mobile Apps track. sha256 87dab4b58166683578d093130f023498b34b02f71f54bca23f62e5a4abaa683a"
+  --notes "Debug APK for the Seeker Mobile Apps track. sha256 d5b0d8b0a07592c2cc70b56702820af207add29befa4fc3984f8cf2bb395967a"
 ```
 
 (or upload the file by hand under **Releases → Draft a new release → Attach binaries**). Then replace
